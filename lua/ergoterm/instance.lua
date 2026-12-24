@@ -117,56 +117,57 @@ Terminal.__index = Terminal
 ---@param args TerminalCreateSettings?
 ---@return Terminal
 function Terminal:new(args)
-  local term = vim.deepcopy(args or {})
-  setmetatable(term, self)
-  term.auto_scroll = vim.F.if_nil(term.auto_scroll, config.get("terminal_defaults.auto_scroll"))
-  term.bang_target = vim.F.if_nil(term.bang_target, config.get("terminal_defaults.bang_target"))
-  term.watch_files = vim.F.if_nil(term.watch_files, config.get("terminal_defaults.watch_files"))
-  term.cmd = term.cmd or config.get("terminal_defaults.shell")
-  term.name = term:_compute_name()
-  term.clear_env = vim.F.if_nil(term.clear_env, config.get("terminal_defaults.clear_env"))
-  term.cleanup_on_success = vim.F.if_nil(term.cleanup_on_success, config.get("terminal_defaults.cleanup_on_success"))
-  term.cleanup_on_failure = vim.F.if_nil(term.cleanup_on_failure, config.get("terminal_defaults.cleanup_on_failure"))
-  term.default_action = vim.F.if_nil(term.default_action, config.get("terminal_defaults.default_action"))
-  term.layout = term.layout or config.get("terminal_defaults.layout")
-  term.env = term.env
-  term.meta = term.meta or {}
-  term.float_opts = vim.tbl_deep_extend("keep", term.float_opts or {}, config.get("terminal_defaults.float_opts"))
-  term.float_winblend = term.float_winblend or config.get("terminal_defaults.float_winblend")
-  term.persist_mode = vim.F.if_nil(term.persist_mode, config.get("terminal_defaults.persist_mode"))
-  term.persist_size = vim.F.if_nil(term.persist_size, config.get("terminal_defaults.persist_size"))
-  term.fixed_width = vim.F.if_nil(term.fixed_width, config.get("terminal_defaults.fixed_width"))
-  term.fixed_height = vim.F.if_nil(term.fixed_height, config.get("terminal_defaults.fixed_height"))
-  if term.selectable ~= nil then
-    utils.notify(
-      "[ergoterm] `selectable` option is deprecated and will be removed soon. Use `auto_list` instead.",
-      "warn"
-    )
-    term.auto_list = term.selectable
-    term.selectable = nil
-  end
-  term.auto_list = vim.F.if_nil(term.auto_list, config.get("terminal_defaults.auto_list"))
-  term.size = vim.tbl_deep_extend("keep", term.size or {}, config.get("terminal_defaults.size"))
-  term.start_in_insert = vim.F.if_nil(term.start_in_insert, config.get("terminal_defaults.start_in_insert"))
-  term.sticky = vim.F.if_nil(term.sticky, config.get("terminal_defaults.sticky"))
-  term.exclusive_layout = vim.F.if_nil(term.exclusive_layout, config.get("terminal_defaults.exclusive_layout"))
-  term.on_close = vim.F.if_nil(term.on_close, config.get("terminal_defaults.on_close"))
-  term.on_focus = vim.F.if_nil(term.on_focus, config.get("terminal_defaults.on_focus"))
-  term.on_unfocus = vim.F.if_nil(term.on_unfocus, config.get("terminal_defaults.on_unfocus"))
-  term.on_job_stderr = vim.F.if_nil(term.on_job_stderr, config.get("terminal_defaults.on_job_stderr"))
-  term.on_job_stdout = vim.F.if_nil(term.on_job_stdout, config.get("terminal_defaults.on_job_stdout"))
-  term.on_job_exit = vim.F.if_nil(term.on_job_exit, config.get("terminal_defaults.on_job_exit"))
-  term.on_open = vim.F.if_nil(term.on_open, config.get("terminal_defaults.on_open"))
-  term.on_start = vim.F.if_nil(term.on_start, config.get("terminal_defaults.on_start"))
-  term.on_stop = vim.F.if_nil(term.on_stop, config.get("terminal_defaults.on_stop"))
-  term.scrollback = term.scrollback or config.get("terminal_defaults.scrollback")
-  term.show_on_success = vim.F.if_nil(term.show_on_success, config.get("terminal_defaults.show_on_success"))
-  term.show_on_failure = vim.F.if_nil(term.show_on_failure, config.get("terminal_defaults.show_on_failure"))
-  term.tags = term.tags or vim.tbl_deep_extend("keep", {}, config.get("terminal_defaults.tags") or {})
-  term.id = collection._compute_id()
-  term:_initialize_state()
-  collection._add_terminal_to_state(term)
-  return term
+	local term = vim.deepcopy(args or {})
+	local if_nil = vim.nonnil or vim.F.if_nil
+	setmetatable(term, self)
+	term.auto_scroll = if_nil(term.auto_scroll, config.get("terminal_defaults.auto_scroll"))
+	term.bang_target = if_nil(term.bang_target, config.get("terminal_defaults.bang_target"))
+	term.watch_files = if_nil(term.watch_files, config.get("terminal_defaults.watch_files"))
+	term.cmd = term.cmd or config.get("terminal_defaults.shell")
+	term.name = term:_compute_name()
+	term.clear_env = if_nil(term.clear_env, config.get("terminal_defaults.clear_env"))
+	term.cleanup_on_success = if_nil(term.cleanup_on_success, config.get("terminal_defaults.cleanup_on_success"))
+	term.cleanup_on_failure = if_nil(term.cleanup_on_failure, config.get("terminal_defaults.cleanup_on_failure"))
+	term.default_action = if_nil(term.default_action, config.get("terminal_defaults.default_action"))
+	term.layout = term.layout or config.get("terminal_defaults.layout")
+	term.env = term.env
+	term.meta = term.meta or {}
+	term.float_opts = vim.tbl_deep_extend("keep", term.float_opts or {}, config.get("terminal_defaults.float_opts"))
+	term.float_winblend = term.float_winblend or config.get("terminal_defaults.float_winblend")
+	term.persist_mode = if_nil(term.persist_mode, config.get("terminal_defaults.persist_mode"))
+	term.persist_size = if_nil(term.persist_size, config.get("terminal_defaults.persist_size"))
+	term.fixed_width = if_nil(term.fixed_width, config.get("terminal_defaults.fixed_width"))
+	term.fixed_height = if_nil(term.fixed_height, config.get("terminal_defaults.fixed_height"))
+	if term.selectable ~= nil then
+		utils.notify(
+			"[ergoterm] `selectable` option is deprecated and will be removed soon. Use `auto_list` instead.",
+			"warn"
+		)
+		term.auto_list = term.selectable
+		term.selectable = nil
+	end
+	term.auto_list = if_nil(term.auto_list, config.get("terminal_defaults.auto_list"))
+	term.size = vim.tbl_deep_extend("keep", term.size or {}, config.get("terminal_defaults.size"))
+	term.start_in_insert = if_nil(term.start_in_insert, config.get("terminal_defaults.start_in_insert"))
+	term.sticky = if_nil(term.sticky, config.get("terminal_defaults.sticky"))
+	term.exclusive_layout = if_nil(term.exclusive_layout, config.get("terminal_defaults.exclusive_layout"))
+	term.on_close = if_nil(term.on_close, config.get("terminal_defaults.on_close"))
+	term.on_focus = if_nil(term.on_focus, config.get("terminal_defaults.on_focus"))
+	term.on_unfocus = if_nil(term.on_unfocus, config.get("terminal_defaults.on_unfocus"))
+	term.on_job_stderr = if_nil(term.on_job_stderr, config.get("terminal_defaults.on_job_stderr"))
+	term.on_job_stdout = if_nil(term.on_job_stdout, config.get("terminal_defaults.on_job_stdout"))
+	term.on_job_exit = if_nil(term.on_job_exit, config.get("terminal_defaults.on_job_exit"))
+	term.on_open = if_nil(term.on_open, config.get("terminal_defaults.on_open"))
+	term.on_start = if_nil(term.on_start, config.get("terminal_defaults.on_start"))
+	term.on_stop = if_nil(term.on_stop, config.get("terminal_defaults.on_stop"))
+	term.scrollback = term.scrollback or config.get("terminal_defaults.scrollback")
+	term.show_on_success = if_nil(term.show_on_success, config.get("terminal_defaults.show_on_success"))
+	term.show_on_failure = if_nil(term.show_on_failure, config.get("terminal_defaults.show_on_failure"))
+	term.tags = term.tags or vim.tbl_deep_extend("keep", {}, config.get("terminal_defaults.tags") or {})
+	term.id = collection._compute_id()
+	term:_initialize_state()
+	collection._add_terminal_to_state(term)
+	return term
 end
 
 ---Updates terminal settings
@@ -181,7 +182,7 @@ end
 ---
 ---@return Terminal?
 function Terminal:update(settings, opts)
-  return update(self, settings, opts)
+	return update(self, settings, opts)
 end
 
 ---Initializes the terminal job and buffer
@@ -195,14 +196,14 @@ end
 ---
 ---@return Terminal
 function Terminal:start()
-  return start(self)
+	return start(self)
 end
 
 ---Checks if the terminal job is running
 ---
 ---@return boolean
 function Terminal:is_started()
-  return start.is_started(self)
+	return start.is_started(self)
 end
 
 ---Terminates the terminal job
@@ -212,7 +213,7 @@ end
 ---
 ---@return Terminal
 function Terminal:stop()
-  return stop(self)
+	return stop(self)
 end
 
 ---Checks if the terminal has an active buffer
@@ -222,7 +223,7 @@ end
 ---
 ---@return boolean
 function Terminal:is_active()
-  return self._state.has_been_started and not self:is_cleaned_up()
+	return self._state.has_been_started and not self:is_cleaned_up()
 end
 
 ---Creates a window for the terminal without focusing it
@@ -244,14 +245,14 @@ end
 ---@param layout layout? window layout override
 ---@return self
 function Terminal:open(layout)
-  return open(self, layout)
+	return open(self, layout)
 end
 
 ---Returns whether the terminal window is currently open
 ---
 ---@return boolean
 function Terminal:is_open()
-  return open.is_open(self)
+	return open.is_open(self)
 end
 
 ---Closes the terminal window while keeping the job running
@@ -265,7 +266,7 @@ end
 ---
 ---@return Terminal self for method chaining
 function Terminal:close()
-  return close(self)
+	return close(self)
 end
 
 ---Brings the terminal window into focus and switches to it
@@ -282,14 +283,14 @@ end
 ---@param layout string? window layout to use if opening for the first time
 ---@return self for method chaining
 function Terminal:focus(layout)
-  return focus(self, layout)
+	return focus(self, layout)
 end
 
 ---Checks if this terminal is the currently active window
 ---
 ---@return boolean true if this terminal's window is the current window
 function Terminal:is_focused()
-  return focus.is_focused(self)
+	return focus.is_focused(self)
 end
 
 ---Removes focus from the terminal window
@@ -302,7 +303,7 @@ end
 ---@param win_id number? optional window ID to switch to after unfocusing
 ---@return Terminal self for method chaining
 function Terminal:unfocus(win_id)
-  return unfocus(self, win_id)
+	return unfocus(self, win_id)
 end
 
 ---Cleans up the terminal
@@ -316,7 +317,7 @@ end
 ---
 ---@param opts? CleanupOptions options for cleanup
 function Terminal:cleanup(opts)
-  return cleanup(self, opts)
+	return cleanup(self, opts)
 end
 
 ---Checks if the terminal has been cleaned up
@@ -326,7 +327,7 @@ end
 ---
 ---@return boolean
 function Terminal:is_cleaned_up()
-  return cleanup.is_cleaned_up(self)
+	return cleanup.is_cleaned_up(self)
 end
 
 ---Toggles terminal state between focused and closed
@@ -336,12 +337,12 @@ end
 ---@param layout layout? window layout to use when opening
 ---@return Terminal
 function Terminal:toggle(layout)
-  if self:is_open() then
-    self:close()
-  else
-    self:focus(layout)
-  end
-  return self
+	if self:is_open() then
+		self:close()
+	else
+		self:focus(layout)
+	end
+	return self
 end
 
 ---Sends text input to the terminal job
@@ -369,7 +370,7 @@ end
 ---@param opts? SendOptions options for sending text
 ---@return self
 function Terminal:send(input, opts)
-  return send(self, input, opts)
+	return send(self, input, opts)
 end
 
 ---Clears the terminal display
@@ -379,14 +380,14 @@ end
 ---
 ---@param action? send_action terminal interaction mode before clearing
 function Terminal:clear(action)
-  return send.clear(self, action)
+	return send.clear(self, action)
 end
 
 ---Handles buffer enter events for the terminal
 ---
 ---Restores the appropriate terminal mode and sets the last focused terminal.
 function Terminal:on_buf_enter()
-  return on_buf_enter(self)
+	return on_buf_enter(self)
 end
 
 ---Handles window leave events for the terminal
@@ -394,14 +395,14 @@ end
 ---Saves the current mode if persist_mode is enabled, and automatically closes
 ---floating terminals.
 function Terminal:on_win_leave()
-  return on_win_leave(self)
+	return on_win_leave(self)
 end
 
 ---Gets the working directory of the terminal.
 ---
 ---@return string computed terminal directory
 function Terminal:cwd()
-  return self:get_state("dir")
+	return self:get_state("dir")
 end
 
 ---Accesses internal terminal state
@@ -411,7 +412,7 @@ end
 ---@param key string
 ---@return any the state value for the given key
 function Terminal:get_state(key)
-  return self._state[key]
+	return self._state[key]
 end
 
 ---Gets the status icon for the terminal
@@ -424,157 +425,154 @@ end
 ---
 ---@return string the status icon
 function Terminal:get_status_icon()
-  if self:is_started() then
-    return "▶"
-  elseif self:is_active() then
-    if self._state.last_exit_code == 0 then
-      return "✓"
-    else
-      return "✗"
-    end
-  else
-    return "○"
-  end
+	if self:is_started() then
+		return "▶"
+	elseif self:is_active() then
+		if self._state.last_exit_code == 0 then
+			return "✓"
+		else
+			return "✗"
+		end
+	else
+		return "○"
+	end
 end
 
 ---@private
 function Terminal:_show(layout)
-  open.show(self, layout)
+	open.show(self, layout)
 end
 
 ---@private
 function Terminal:_compute_win_config(layout)
-  local win_config
-  if layout == "float" then
-    win_config = self:_compute_float_win_config()
-  elseif vim.tbl_contains({ "above", "below", "left", "right" }, layout) then
-    win_config = self:_compute_split_win_config(layout)
-  else
-    win_config = {}
-  end
-  return win_config
+	local win_config
+	if layout == "float" then
+		win_config = self:_compute_float_win_config()
+	elseif vim.tbl_contains({ "above", "below", "left", "right" }, layout) then
+		win_config = self:_compute_split_win_config(layout)
+	else
+		win_config = {}
+	end
+	return win_config
 end
 
 ---@private
 function Terminal:_compute_exit_handler(callback)
-  return function(job, exit_code, event)
-    on_exit(self, job, exit_code, event, callback)
-  end
+	return function(job, exit_code, event)
+		on_exit(self, job, exit_code, event, callback)
+	end
 end
 
 ---@private
 function Terminal:_compute_output_handler(callback)
-  return function(channel_id, data, name)
-    on_output(self, channel_id, data, name, callback)
-  end
+	return function(channel_id, data, name)
+		on_output(self, channel_id, data, name, callback)
+	end
 end
 
 ---@private
 function Terminal:_initialize_state()
-  self._state = {
-    bufnr = nil,
-    dir = self:_compute_dir(),
-    layout = self.layout,
-    float_opts = self:_compute_float_win_config(),
-    job_id = nil,
-    has_been_started = false,
-    last_exit_code = nil,
-    last_sent = {},
-    mode = mode.get_initial(self.start_in_insert),
-    on_job_exit = self:_compute_exit_handler(self.on_job_exit),
-    on_job_stdout = self:_compute_output_handler(self.on_job_stdout),
-    on_job_stderr = self:_compute_output_handler(self.on_job_stderr),
-    size = self.size,
-    tabpage = nil,
-    window = nil
-  }
+	self._state = {
+		bufnr = nil,
+		dir = self:_compute_dir(),
+		layout = self.layout,
+		float_opts = self:_compute_float_win_config(),
+		job_id = nil,
+		has_been_started = false,
+		last_exit_code = nil,
+		last_sent = {},
+		mode = mode.get_initial(self.start_in_insert),
+		on_job_exit = self:_compute_exit_handler(self.on_job_exit),
+		on_job_stdout = self:_compute_output_handler(self.on_job_stdout),
+		on_job_stderr = self:_compute_output_handler(self.on_job_stderr),
+		size = self.size,
+		tabpage = nil,
+		window = nil,
+	}
 end
 
 ---@private
 function Terminal:_compute_name()
-  local base_name = self.name or self.cmd
-  local name = base_name
-  local suffix = 2
+	local base_name = self.name or self.cmd
+	local name = base_name
+	local suffix = 2
 
-  while collection.get_by_name(name) do
-    name = string.format("%s-%d", base_name, suffix)
-    suffix = suffix + 1
-  end
+	while collection.get_by_name(name) do
+		name = string.format("%s-%d", base_name, suffix)
+		suffix = suffix + 1
+	end
 
-  return name
+	return name
 end
 
 ---@private
 function Terminal:_compute_dir()
-  local dir = nil
-  if self.dir == "git_dir" then
-    dir = utils.git_dir()
-  elseif self.dir == nil then
-    dir = vim.loop.cwd()
-  else
-    dir = vim.fn.expand(self.dir, true)
-    if vim.fn.isdirectory(dir) == 0 then
-      utils.notify(
-        string.format("%s is not a directory", dir),
-        "error"
-      )
-    end
-  end
-  return dir
+	local dir = nil
+	if self.dir == "git_dir" then
+		dir = utils.git_dir()
+	elseif self.dir == nil then
+		dir = vim.loop.cwd()
+	else
+		dir = vim.fn.expand(self.dir, true)
+		if vim.fn.isdirectory(dir) == 0 then
+			utils.notify(string.format("%s is not a directory", dir), "error")
+		end
+	end
+	return dir
 end
 
 ---@private
 function Terminal:_compute_split_win_config(layout)
-  local win_config
-  local size = self:_compute_size()
-  if layout == "above" then
-    win_config = { height = size.above, vertical = false, split = "above", win = -1 }
-  elseif layout == "below" then
-    win_config = { height = size.below, vertical = false, split = "below", win = -1 }
-  elseif layout == "left" then
-    win_config = { width = size.left, vertical = true, split = "left", win = -1 }
-  elseif layout == "right" then
-    win_config = { width = size.right, vertical = false, split = "right", win = -1 }
-  end
-  return win_config
+	local win_config
+	local size = self:_compute_size()
+	if layout == "above" then
+		win_config = { height = size.above, vertical = false, split = "above", win = -1 }
+	elseif layout == "below" then
+		win_config = { height = size.below, vertical = false, split = "below", win = -1 }
+	elseif layout == "left" then
+		win_config = { width = size.left, vertical = true, split = "left", win = -1 }
+	elseif layout == "right" then
+		win_config = { width = size.right, vertical = false, split = "right", win = -1 }
+	end
+	return win_config
 end
 
 ---@private
 function Terminal:_compute_float_win_config()
-  local float_opts = vim.tbl_deep_extend("keep", {}, self.float_opts or {})
-  float_opts.title = float_opts.title or self.name
-  float_opts.height = float_opts.height or math.ceil(math.min(vim.o.lines, math.max(20, vim.o.lines - 5)))
-  float_opts.width = float_opts.width or math.ceil(math.min(vim.o.columns, math.max(80, vim.o.columns - 10)))
-  float_opts.row = float_opts.row or
-      math.ceil(vim.o.lines - float_opts.height) * 0.5 - (float_opts.border ~= 'none' and 1 or 0)
-  float_opts.col = float_opts.col or
-      math.ceil(vim.o.columns - float_opts.width) * 0.5 - (float_opts.border ~= 'none' and 1 or 0)
-  float_opts.zindex = (vim.api.nvim_win_get_config(0).zindex or 0) + 1
-  return float_opts
+	local float_opts = vim.tbl_deep_extend("keep", {}, self.float_opts or {})
+	float_opts.title = float_opts.title or self.name
+	float_opts.height = float_opts.height or math.ceil(math.min(vim.o.lines, math.max(20, vim.o.lines - 5)))
+	float_opts.width = float_opts.width or math.ceil(math.min(vim.o.columns, math.max(80, vim.o.columns - 10)))
+	float_opts.row = float_opts.row
+		or math.ceil(vim.o.lines - float_opts.height) * 0.5 - (float_opts.border ~= "none" and 1 or 0)
+	float_opts.col = float_opts.col
+		or math.ceil(vim.o.columns - float_opts.width) * 0.5 - (float_opts.border ~= "none" and 1 or 0)
+	float_opts.zindex = (vim.api.nvim_win_get_config(0).zindex or 0) + 1
+	return float_opts
 end
 
 ---@private
 function Terminal:_compute_size()
-  local size = {}
-  for layout, value in pairs(self._state.size) do
-    if size_utils.is_percentage(value) then
-      size[layout] = size_utils.percentage_to_absolute(value, layout)
-    else
-      size[layout] = value
-    end
-  end
-  return size
+	local size = {}
+	for layout, value in pairs(self._state.size) do
+		if size_utils.is_percentage(value) then
+			size[layout] = size_utils.percentage_to_absolute(value, layout)
+		else
+			size[layout] = value
+		end
+	end
+	return size
 end
 
 ---@private
 function Terminal:_scroll_bottom()
-  if self:is_open() then
-    vim.api.nvim_buf_call(self._state.bufnr, function()
-      if mode.get() == mode.NORMAL then
-        vim.cmd("normal! G")
-      end
-    end)
-  end
+	if self:is_open() then
+		vim.api.nvim_buf_call(self._state.bufnr, function()
+			if mode.get() == mode.NORMAL then
+				vim.cmd("normal! G")
+			end
+		end)
+	end
 end
 
 M.Terminal = Terminal
